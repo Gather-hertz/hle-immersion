@@ -1,1 +1,178 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HLE Immersion | Formation Workbook</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f5;color:#17343d;font:20px/1.55 Arial,sans-serif}
+main{max-width:900px;margin:auto;padding:16px}
+header,section{padding:22px;border-radius:20px;margin:16px 0;background:white;box-shadow:0 3px 15px #1233}
+header{background:#123f48;color:white}
+h1{font-size:36px;line-height:1.15}
+h2{font-size:29px;margin:0 0 12px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+button{font:bold 18px Arial;padding:13px;border:2px solid #174b50;border-radius:12px;background:white;color:#174b50;cursor:pointer;margin-bottom:5px}
+button.active{background:#174b50;color:white}
+label{display:flex;gap:14px;padding:12px;border-bottom:1px solid #ccd9d5}
+input[type=checkbox]{width:26px;height:26px;flex-shrink:0;accent-color:#176b5b}
+textarea{width:100%;min-height:130px;font:20px Arial;padding:12px;border:2px solid #7c9698;border-radius:10px;background:#fff}
+progress{width:100%;height:24px;accent-color:#18715e}
+.tag{padding:10px 16px;border-radius:12px;font-weight:bold}
+small{font-size:16px}
+footer{text-align:center;padding:16px}
+.brand{text-align:right;margin-top:20px}
+@media print{
+section[hidden]{display:block!important}
+nav,button{display:none}
+section{break-before:page;box-shadow:none}
+textarea{min-height:80px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>48-HOUR LEADERSHIP FORMATION • ENGLISH V1.0</small>
+<h1>BEYOND INFLUENCE</h1>
+Kingdom Leadership &amp; Discipleship Strategy
+<p>Learn · Retain · Reflect · Act · Become</p>
+<progress id="progress" max="13" value="0"></progress>
+<div id="status" aria-live="polite"></div>
+</header>
+<nav id="nav"></nav>
+<div id="pages"></div>
+<button onclick="exportRecord()">Save my reflection record</button>
+<button onclick="window.print()">Print workbook</button>
+<p><small>Your entries are stored in this browser when local storage is available. Export your record regularly.</small></p>
+<footer>
+Christ exalted · Spirit-led · God glorified
+<div class="brand">
+<svg viewBox="0 0 200 42" width="160" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 7 L13 16 L4 25 M16 7 L25 16 L16 25" fill="none" stroke="#123f48" stroke-width="3.5"/>
+<text x="32" y="23" font-family="Arial" font-size="19" font-weight="bold" font-style="italic" fill="#123f48">LegacyForward</text>
+<path d="M32 29 Q110 42 187 28" fill="none" stroke="#123f48" stroke-width="1.8"/>
+</svg>
+</div>
+<small>Personal formation resource. Not an official Haggai curriculum.</small>
+</footer>
+</main>
+<script>
+const data=[
+['Learn','#d9eee5','What must I understand?',[
+'Origin and DNA — founding history, mission and purpose',
+'Kingdom vision — Great Commission and Gospel advancement',
+'Strategic positioning — spheres of influence',
+'Leadership formation — integrity, intimacy with Christ and holistic witness',
+'Biblical stewardship — entrusted influence and resources',
+'Equipping and multiplication — Select, Equip, Sustain, Scale',
+'Leadership language — explain key terms in my own words',
+'Strategic alignment — discernment, discipleship and legacy'
+]],
+['Retain','#dce9fa','What must I carry forward?',[
+'Explain HLE’s distinctive purpose in three minutes',
+'Articulate ten leadership keywords',
+'Identify my entrusted spheres of influence',
+'Connect leadership excellence to Gospel witness and discipleship',
+'Identify changes toward Christ-centered, Spirit-led leadership'
+]],
+['Reflect','#f3e4fa','What is changing within me?',[
+'What have I discovered about God’s heartbeat for leadership?',
+'Which assumptions or practices need realignment?',
+'Which principle most deeply challenges my understanding of calling?'
+]],
+['Act','#ffebcf','What will I do differently?',[
+'Personal formation — one concrete change, deadline and evidence',
+'Leadership stewardship — one change in how I manage influence or resources, with deadline',
+'Kingdom multiplication — one person I will equip, and my next step'
+]],
+['Become','#e1f0e9','Who am I becoming in Christ?',[
+'A more Christlike person — desired character and spiritual posture',
+'A more faithful Kingdom leader — desired capacity and stewardship',
+'A more intentional legacy builder — desired enduring contribution'
+]]
+];
+let state={};
+try{
+state=JSON.parse(localStorage.getItem('hle-v1')||'{}')||{};
+}catch(e){}
+const nav=document.getElementById('nav');
+const pages=document.getElementById('pages');
+function save(){
+let saved=true;
+try{
+localStorage.setItem('hle-v1',JSON.stringify(state));
+}catch(e){saved=false}
+let n=Object.entries(state).filter(([k,v])=>k.startsWith('c')&&v).length;
+document.getElementById('progress').value=n;
+document.getElementById('status').textContent=n+' of 13 learning checks completed'+(saved?'':' — Storage unavailable. Export your record.');
+}
+function show(i){
+[...pages.children].forEach((p,j)=>p.hidden=i!==j);
+[...nav.children].forEach((b,j)=>{
+b.classList.toggle('active',i===j);
+b.setAttribute('aria-current',i===j?'page':'false');
+});
+}
+data.forEach(([name,color,question,items],i)=>{
+let b=document.createElement('button');
+b.textContent=(i+1)+' '+name;
+b.onclick=()=>show(i);
+nav.append(b);
+let s=document.createElement('section');
+s.innerHTML=`<h2 class="tag" style="background:${color}">${i+1} · ${name.toUpperCase()}</h2><p>${question}</p>`;
+items.forEach((item,j)=>{
+let k=(i<2?'c':'t')+i+'-'+j;
+let l=document.createElement('label');
+if(i<2){
+let c=document.createElement('input');
+c.type='checkbox';
+c.checked=!!state[k];
+c.onchange=()=>{
+state[k]=c.checked;
+save();
+};
+l.append(c,document.createTextNode(item));
+s.append(l);
+}else{
+let title=document.createElement('p');
+title.textContent=(j+1)+'. '+item;
+let t=document.createElement('textarea');
+t.setAttribute('aria-label',item);
+t.placeholder='Write your response here…';
+t.value=state[k]||'';
+t.oninput=()=>{
+state[k]=t.value;
+save();
+};
+s.append(title,t);
+}
+});
+pages.append(s);
+});
+function exportRecord(){
+let out='HLE IMMERSION — PERSONAL FORMATION RECORD\n';
+out+='Date: '+new Date().toLocaleDateString()+'\n';
+data.forEach(([name,c,q,items],i)=>{
+out+='\n'+name.toUpperCase()+'\n';
+items.forEach((item,j)=>{
+let k=(i<2?'c':'t')+i+'-'+j;
+out+=(i<2?(state[k]?'[x] ':'[ ] ')+item:item+'\n'+(state[k]||''))+'\n';
+});
+});
+let a=document.createElement('a');
+let url=URL.createObjectURL(new Blob([out],{type:'text/plain;charset=utf-8'}));
+a.href=url;
+a.download='HLE_Personal_Record.txt';
+document.body.append(a);
+a.click();
+a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+show(0);
+save();
+</script>
+</body>
+</html>
